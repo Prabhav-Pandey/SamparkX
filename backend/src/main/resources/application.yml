@@ -1,0 +1,13 @@
+server:
+  port: ${PORT:8080}
+
+samparkx:
+  tcp:
+    port: ${SAMPARKX_TCP_PORT:9090}
+    max-clients: ${SAMPARKX_TCP_MAX_CLIENTS:200}
+    shared-secret: ${SAMPARKX_TCP_SECRET:samparkx-dev-tcp-secret}
+  cors:
+    allowed-origins: ${SAMPARKX_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  supabase:
+    url: ${VITE_SUPABASE_URL:}
+    anon-key: ${VITE_SUPABASE_ANON_KEY:}

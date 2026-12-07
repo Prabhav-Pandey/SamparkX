@@ -1,0 +1,29 @@
+#!/bin/sh
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.
+set -e
+
+BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
+WRAPPER_PROPS="$BASE_DIR/.mvn/wrapper/maven-wrapper.properties"
+
+DIST_URL=$(grep '^distributionUrl=' "$WRAPPER_PROPS" | cut -d'=' -f2-)
+MVN_VERSION=$(basename "$DIST_URL" | sed -E 's/apache-maven-([0-9.]+)-bin\.zip/\1/')
+MVN_HOME="$HOME/.m2/wrapper/dists/apache-maven-$MVN_VERSION"
+
+if [ ! -x "$MVN_HOME/bin/mvn" ]; then
+  mkdir -p "$HOME/.m2/wrapper/dists"
+  TMP_ZIP="$HOME/.m2/wrapper/dists/apache-maven-$MVN_VERSION-bin.zip"
+  echo "Downloading Apache Maven $MVN_VERSION..."
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$DIST_URL" -o "$TMP_ZIP"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$TMP_ZIP" "$DIST_URL"
+  else
+    echo "Error: curl or wget is required to download Maven." >&2
+    exit 1
+  fi
+  unzip -q -o "$TMP_ZIP" -d "$HOME/.m2/wrapper/dists"
+  rm -f "$TMP_ZIP"
+fi
+
+exec "$MVN_HOME/bin/mvn" "$@"
